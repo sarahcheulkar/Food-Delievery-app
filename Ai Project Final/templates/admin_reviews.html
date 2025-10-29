@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Reviews - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 2rem;">Moderate Reviews</h1>
+    
+    <div>
+        {% for review in reviews %}
+        <div class="review-card">
+            <div class="review-header">
+                <div>
+                    <div class="review-user"><strong>{{ review.user_name }}</strong> reviewed <strong>{{ review.restaurant_name }}</strong></div>
+                    <div class="rating">
+                        <span class="stars">{% for i in range(review.rating) %}★{% endfor %}</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <div class="review-date">{{ review.created_at[:16] }}</div>
+                    <form method="POST" action="/admin/review/delete/{{ review.id }}" onsubmit="return confirm('Delete this review?')" style="display: inline;">
+                        <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem;">Delete</button>
+                    </form>
+                </div>
+            </div>
+            <p>{{ review.comment }}</p>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No reviews to moderate</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <a href="/admin/dashboard" class="btn btn-outline">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

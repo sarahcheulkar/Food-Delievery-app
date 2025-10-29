@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} Details{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 2rem;">Order #{{ order.id }}</h1>
+    
+    <div class="order-card">
+        <div class="order-header">
+            <div>
+                <h2>{{ order.restaurant_name }}</h2>
+                <p style="color: #666;">Ordered on {{ order.created_at[:16] }}</p>
+            </div>
+            <span class="status-badge status-{{ order.status.lower().replace(' ', '-') }}">
+                {{ order.status }}
+            </span>
+        </div>
+        
+        <div data-order-id="{{ order.id }}" data-order-status="{{ order.status }}">
+            <div class="progress-container">
+                <div class="progress-steps">
+                    <div class="progress-line" style="width: 0%;"></div>
+                    <div class="step">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Pending</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Preparing</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Out for Delivery</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Delivered</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h3 style="margin: 2rem 0 1rem;">Order Items</h3>
+        {% for item in items %}
+        <div class="cart-item">
+            <div class="cart-item-info">
+                <img src="{{ item.image }}" alt="{{ item.name }}">
+                <div>
+                    <h4>{{ item.name }}</h4>
+                    <p>${{ "%.2f"|format(item.price) }} x {{ item.quantity }}</p>
+                </div>
+            </div>
+            <div>
+                <strong>${{ "%.2f"|format(item.price * item.quantity) }}</strong>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <div class="cart-total">
+            <span>Total Amount:</span>
+            <span>${{ "%.2f"|format(order.total) }}</span>
+        </div>
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <a href="/orders" class="btn btn-outline">Back to Orders</a>
+    </div>
+</div>
+
+<script>
+    const status = '{{ order.status }}';
+    updateOrderStatus({{ order.id }}, status);
+</script>
+{% endblock %}

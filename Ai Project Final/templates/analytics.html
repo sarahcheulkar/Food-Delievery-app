@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 2rem;">Analytics Dashboard</h1>
+    
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <div class="stat-value">${{ "%.2f"|format(stats.revenue) }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.orders }}</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">${{ "%.2f"|format(stats.revenue / stats.orders if stats.orders > 0 else 0) }}</div>
+            <div class="stat-label">Average Order Value</div>
+        </div>
+    </div>
+    
+    <div class="card" style="margin-bottom: 2rem;">
+        <div class="card-body">
+            <h3>Daily Orders (Last 7 Days)</h3>
+            <canvas id="daily-orders-chart" width="800" height="300"></canvas>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <h3>Top Selling Dishes</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dish Name</th>
+                            <th>Total Sold</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dish in stats.top_dishes %}
+                        <tr>
+                            <td>{{ dish.name }}</td>
+                            <td><strong>{{ dish.total_sold }}</strong></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" style="text-align: center; color: #666;">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <a href="/owner/dashboard" class="btn btn-outline">Back to Dashboard</a>
+    </div>
+</div>
+
+<script>
+    const dailyData = [
+        {% for order in stats.daily_orders %}
+        { label: '{{ order.date }}', value: {{ order.count }} },
+        {% endfor %}
+    ];
+    
+    if (dailyData.length > 0) {
+        renderAnalyticsChart('daily-orders-chart', dailyData, 'Orders');
+    }
+</script>
+{% endblock %}

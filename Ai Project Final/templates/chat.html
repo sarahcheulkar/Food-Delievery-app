@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Chat Assistant{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 50px auto; background: #fff; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); overflow: hidden;">
+    <div style="background: linear-gradient(135deg, #ff758c, #ff7eb3); color: white; text-align: center; padding: 15px; font-size: 1.3rem;">
+        💬 Foodie Assistant
+    </div>
+    <div id="chat-body" style="height: 400px; padding: 15px; overflow-y: auto; font-size: 1rem; background: #fafafa;"></div>
+    <div style="display: flex; border-top: 1px solid #ccc;">
+        <input id="user-input" type="text" placeholder="Ask about restaurants, dishes, etc..." style="flex: 1; padding: 10px; border: none;">
+        <button onclick="sendMessage()" style="background: #ff758c; border: none; color: white; padding: 0 20px; cursor: pointer;">Send</button>
+    </div>
+</div>
+
+<script>
+async function sendMessage() {
+  const input = document.getElementById('user-input');
+  const chatBody = document.getElementById('chat-body');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  // Display user message
+  chatBody.innerHTML += `<div><b>You:</b> ${msg}</div>`;
+  input.value = '';
+  chatBody.scrollTop = chatBody.scrollHeight;
+
+  // Send to backend
+  const res = await fetch('/chat_query', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({message: msg})
+  });
+  const data = await res.json();
+
+  // Display bot reply
+  chatBody.innerHTML += `<div style="color:#ff758c;"><b>Bot:</b> ${data.reply}</div>`;
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+</script>
+{% endblock %}

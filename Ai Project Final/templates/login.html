@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Food Delivery App{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-container">
+        <h2 style="text-align: center; margin-bottom: 2rem;">Login to Your Account</h2>
+        <form method="POST" action="/login">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+        </form>
+        <p style="text-align: center; margin-top: 1.5rem;">
+            Don't have an account? <a href="/register" style="color: var(--primary); font-weight: bold;">Register here</a>
+        </p>
+        
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #eee;">
+            <h4 style="text-align: center; margin-bottom: 1rem;">Demo Accounts</h4>
+            <p style="font-size: 0.9rem; color: #666;">
+                <strong>Admin:</strong> admin@foodapp.com / admin123<br>
+                <strong>Owner:</strong> john@restaurant.com / owner123<br>
+                <strong>Customer:</strong> alice@email.com / customer123
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

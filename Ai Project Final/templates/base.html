@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Food Delivery App{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <div class="nav-container">
+      <a href="/" class="logo">🍕 FoodDash</a>
+      <ul class="nav-links">
+        {% if session.user_id %}
+          <li><a href="/">Home</a></li>
+          {% if session.role == 'customer' %}
+            <li><a href="/orders">My Orders</a></li>
+            <li>
+              <a href="/cart" style="position: relative;">
+                Cart <span class="cart-count"
+                  style="background: var(--danger); color: #fff; border-radius: 50%;
+                         width: 20px; height: 20px; font-size: 0.75rem; display: inline-flex;
+                         align-items: center; justify-content: center; margin-left: 5px;">0</span>
+              </a>
+            </li>
+          {% elif session.role == 'owner' %}
+            <li><a href="/owner/dashboard">Dashboard</a></li>
+            <li><a href="/owner/analytics">Analytics</a></li>
+          {% elif session.role == 'admin' %}
+            <li><a href="/admin/dashboard">Dashboard</a></li>
+            <li><a href="/admin/users">Users</a></li>
+            <li><a href="/admin/reviews">Reviews</a></li>
+          {% endif %}
+          <li><span>Hi, {{ session.name }}</span></li>
+          <li><a href="/logout" class="btn btn-outline">Logout</a></li>
+        {% else %}
+          <li><a href="/">Home</a></li>
+          <li><a href="/login" class="btn btn-primary">Login</a></li>
+          <li><a href="/register" class="btn btn-outline">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="container">
+          <div class="alert alert-{{ category if category != 'error' else 'error' }}">
+            {{ message }}
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+
+  <script>
+  // INR formatting
+  function formatINR(v) { return '₹' + Number(v).toFixed(2); }
+
+  // Add item to cart
+  function addToCart(item) {
+    fetch('/add_to_cart', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(item)
+    }).then(r=>r.json()).then(res=>{
+      if(res.success){
+        showCartToast(item.name + ' added to cart');
+        renderCart();
+      } else alert('Could not add to cart');
+    });
+  }
+
+  // Toast popup
+  function showCartToast(msg){
+    const t = document.createElement('div');
+    t.className = 'cart-toast';
+    t.innerText = msg;
+    document.body.appendChild(t);
+    setTimeout(()=> t.classList.add('visible'), 10);
+    setTimeout(()=> {
+      t.classList.remove('visible');
+      setTimeout(()=> t.remove(), 400);
+    }, 2000);
+  }
+
+  // Render cart
+  function renderCart(){
+    fetch('/cart_data').then(r=>r.json()).then(data=>{
+      const cart = data.cart || [];
+      const total = data.total || 0;
+      const count = cart.reduce((s,it)=>s+it.quantity,0);
+      const el = document.querySelector('.cart-count');
+      if(el) el.innerText = count;
+
+      const cartContainer = document.getElementById('cart-items-container');
+      if(cartContainer){
+        cartContainer.innerHTML = '';
+        if(cart.length===0){
+          cartContainer.innerHTML = '<p style="text-align:center; color:#666;">Your cart is empty</p>';
+        } else {
+          cart.forEach(it=>{
+            const row = document.createElement('div');
+            row.className = 'cart-row';
+            row.innerHTML = `
+              <img src="${it.image}" class="cart-item-img"/>
+              <div class="cart-item-info">
+                <div class="name">${it.name}</div>
+                <div class="price">${formatINR(it.price)} x ${it.quantity}</div>
+              </div>
+              <div class="cart-qty">
+                <input type="number" min="0" value="${it.quantity}" data-id="${it.id}" class="qty-input"/>
+              </div>
+              <div class="cart-sub">${formatINR((it.price*it.quantity).toFixed(2))}</div>
+            `;
+            cartContainer.appendChild(row);
+          });
+          cartContainer.querySelectorAll('.qty-input').forEach(inp=>{
+            inp.addEventListener('change', function(){
+              const id = this.dataset.id;
+              const qty = parseInt(this.value) || 0;
+              fetch('/update_cart', {
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({id: id, quantity: qty})
+              }).then(r=>r.json()).then(res=>{
+                if(res.success) renderCart();
+              });
+            });
+          });
+        }
+        const totalEl = document.getElementById('cart-total');
+        if(totalEl) totalEl.innerText = Number(total).toFixed(2);
+        const totalEl2 = document.getElementById('cart-total-display');
+        if(totalEl2) totalEl2.innerText = formatINR(total);
+      }
+    });
+  }
+
+  function checkout(){
+    fetch('/cart_data').then(r=>r.json()).then(data=>{
+      const cart = data.cart || [];
+      if(cart.length===0){ alert('Cart is empty'); return; }
+      const restaurant_id = cart[0].restaurant_id;
+      const items = cart.map(it=>({id: it.id, quantity: it.quantity, price: it.price}));
+      const total = data.total;
+      fetch('/checkout', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({items, restaurant_id, total})
+      }).then(r=>r.json()).then(res=>{
+        if(res.success) window.location = '/payment/' + res.order_id;
+        else alert('Checkout failed: ' + (res.message || 'unknown'));
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', renderCart);
+  </script>
+
+  <!-- Floating Chat -->
+  <style>
+  #chat-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #ff7eb3, #ff758c, #ffce6d);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    cursor: pointer;
+    z-index: 9999;
+    transition: transform 0.2s;
+  }
+  #chat-button:hover { transform: scale(1.1); }
+  #chat-popup {
+    display: none;
+    position: fixed;
+    bottom: 100px;
+    right: 20px;
+    width: 340px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    overflow: hidden;
+    z-index: 10000;
+  }
+  #chat-header {
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    color: white;
+    text-align: center;
+    padding: 10px;
+    font-weight: bold;
+  }
+  #chat-body {
+    height: 300px;
+    padding: 10px;
+    overflow-y: auto;
+    font-size: 14px;
+  }
+  #chat-input {
+    display: flex;
+    border-top: 1px solid #ccc;
+  }
+  #chat-input input {
+    flex: 1;
+    border: none;
+    padding: 10px;
+    font-size: 14px;
+  }
+  #chat-input button {
+    background: #ff758c;
+    color: white;
+    border: none;
+    padding: 0 15px;
+    cursor: pointer;
+  }
+  </style>
+
+  <button id="chat-button">💬</button>
+
+  <div id="chat-popup">
+    <div id="chat-header">Ask Me Anything 🍴</div>
+    <div id="chat-body"></div>
+    <div id="chat-input">
+      <input type="text" id="user-input" placeholder="Type your question...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+  const chatBtn = document.getElementById('chat-button');
+  const chatPopup = document.getElementById('chat-popup');
+  const chatBody = document.getElementById('chat-body');
+  const input = document.getElementById('user-input');
+
+  chatBtn.onclick = () => {
+    chatPopup.style.display = chatPopup.style.display === 'block' ? 'none' : 'block';
+  };
+
+  async function sendMessage() {
+    const msg = input.value.trim();
+    if (!msg) return;
+    chatBody.innerHTML += `<div><b>You:</b> ${msg}</div>`;
+    input.value = '';
+    const res = await fetch('/chat_query', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: msg})
+    });
+    const data = await res.json();
+    chatBody.innerHTML += `<div><b>Bot:</b> ${data.reply}</div>`;
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+  </script>
+</body>
+</html>

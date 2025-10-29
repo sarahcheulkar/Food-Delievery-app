@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 2rem;">My Orders</h1>
+    
+    {% for order in orders %}
+    <div class="order-card">
+        <div class="order-header">
+            <div>
+                <h3>{{ order.restaurant_name }}</h3>
+                <p style="color: #666;">Order #{{ order.id }} - {{ order.created_at[:16] }}</p>
+            </div>
+            <div>
+                <span class="status-badge status-{{ order.status.lower().replace(' ', '-') }}">
+                    {{ order.status }}
+                </span>
+            </div>
+        </div>
+        
+        <div data-order-id="{{ order.id }}" data-order-status="{{ order.status }}">
+            <div class="progress-container">
+                <div class="progress-steps">
+                    <div class="progress-line" style="width: 0%;"></div>
+                    <div class="step">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Pending</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Preparing</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Out for Delivery</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Delivered</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+            <div>
+                <strong style="font-size: 1.2rem; color: var(--primary);">Total: ${{ "%.2f"|format(order.total) }}</strong>
+            </div>
+            <a href="/order/{{ order.id }}" class="btn btn-outline">View Details</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>You haven't placed any orders yet</p>
+        <a href="/" class="btn btn-primary">Browse Restaurants</a>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    // Initialize order status for each order
+    document.querySelectorAll('[data-order-status]').forEach(el => {
+        const status = el.dataset.orderStatus;
+        const orderId = el.dataset.orderId;
+        updateOrderStatus(orderId, status);
+    });
+</script>
+{% endblock %}

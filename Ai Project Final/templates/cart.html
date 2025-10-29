@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 2rem;">Shopping Cart</h1>
+    
+    <div class="cart-container">
+        <div id="cart-items"></div>
+        
+        <div class="cart-total">
+            <span>Total:</span>
+            <span>$<span id="cart-total">0.00</span></span>
+        </div>
+        
+        <button onclick="checkout()" class="btn btn-primary" style="width: 100%; margin-top: 1rem; font-size: 1.2rem;">
+            Proceed to Checkout
+        </button>
+    </div>
+</div>
+
+<script>
+    renderCart();
+</script>
+{% endblock %}

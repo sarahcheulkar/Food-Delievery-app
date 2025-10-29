@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 2rem;">Admin Dashboard</h1>
+    
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.users }}</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.restaurants }}</div>
+            <div class="stat-label">Total Restaurants</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.orders }}</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">${{ "%.2f"|format(stats.revenue) }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+    </div>
+    
+    <h2 style="margin-top: 3rem;">Manage Restaurants</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Restaurant Name</th>
+                    <th>Owner</th>
+                    <th>Cuisine</th>
+                    <th>Rating</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for restaurant in restaurants %}
+                <tr>
+                    <td>{{ restaurant.id }}</td>
+                    <td>{{ restaurant.name }}</td>
+                    <td>{{ restaurant.owner_name }}</td>
+                    <td>{{ restaurant.cuisine }}</td>
+                    <td>
+                        <div class="rating">
+                            <span class="stars">★</span>
+                            <span>{{ restaurant.rating }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ 'success' if restaurant.status == 'active' else 'warning' }}">
+                            {{ restaurant.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <form method="POST" action="/admin/restaurant/toggle/{{ restaurant.id }}" style="display: inline;">
+                            <button type="submit" class="btn btn-{{ 'danger' if restaurant.status == 'active' else 'success' }}" style="padding: 0.3rem 0.8rem;">
+                                {{ 'Disable' if restaurant.status == 'active' else 'Enable' }}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <h2 style="margin-top: 3rem;">Recent Orders</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Restaurant</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.restaurant_name }}</td>
+                    <td>${{ "%.2f"|format(order.total) }}</td>
+                    <td>
+                        <span class="status-badge status-{{ order.status.lower().replace(' ', '-') }}">
+                            {{ order.status }}
+                        </span>
+                    </td>
+                    <td>{{ order.created_at[:16] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

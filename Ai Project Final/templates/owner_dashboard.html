@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Owner Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 2rem;">Restaurant Owner Dashboard</h1>
+    
+    <div style="margin-bottom: 3rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2>My Restaurants</h2>
+            <button class="btn btn-primary" onclick="openModal('add-restaurant-modal')">+ Add Restaurant</button>
+        </div>
+        
+        <div class="grid">
+            {% for restaurant in restaurants %}
+            <div class="card">
+                <img src="{{ restaurant.image }}" alt="{{ restaurant.name }}" class="card-img">
+                <div class="card-body">
+                    <h3 class="card-title">{{ restaurant.name }}</h3>
+                    <p class="card-text">{{ restaurant.cuisine }}</p>
+                    <div class="card-footer">
+                        <div class="rating">
+                            <span class="stars">★</span>
+                            <span>{{ restaurant.rating }}</span>
+                        </div>
+                        <span class="badge badge-{{ 'success' if restaurant.status == 'active' else 'warning' }}">
+                            {{ restaurant.status }}
+                        </span>
+                    </div>
+                    <a href="/owner/menu/{{ restaurant.id }}" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                        Manage Menu
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No restaurants yet. Add your first restaurant!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <h2>Recent Orders</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Restaurant</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.restaurant_name }}</td>
+                    <td>${{ "%.2f"|format(order.total) }}</td>
+                    <td>
+                        <span class="status-badge status-{{ order.status.lower().replace(' ', '-') }}">
+                            {{ order.status }}
+                        </span>
+                    </td>
+                    <td>{{ order.created_at[:16] }}</td>
+                    <td>
+                        <form method="POST" action="/owner/order/update/{{ order.id }}" style="display: inline;">
+                            <select name="status" onchange="this.form.submit()" style="padding: 0.3rem; border-radius: 4px;">
+                                <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="Preparing" {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                                <option value="Out for Delivery" {% if order.status == 'Out for Delivery' %}selected{% endif %}>Out for Delivery</option>
+                                <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                            </select>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: #666;">No orders yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Restaurant Modal -->
+<div id="add-restaurant-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add New Restaurant</h3>
+            <button class="close-modal" onclick="closeModal('add-restaurant-modal')">×</button>
+        </div>
+        <form method="POST" action="/owner/restaurant/add">
+            <div class="form-group">
+                <label for="name">Restaurant Name</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="cuisine">Cuisine Type</label>
+                <select id="cuisine" name="cuisine" required>
+                    <option value="Indian">Indian</option>
+                    <option value="Italian">Italian</option>
+                    <option value="Chinese">Chinese</option>
+                    <option value="Mexican">Mexican</option>
+                    <option value="American">American</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="image">Image URL</label>
+                <input type="url" id="image" name="image" required placeholder="https://example.com/image.jpg">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add Restaurant</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

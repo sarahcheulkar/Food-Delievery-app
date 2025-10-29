@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Menu - {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h1>{{ restaurant.name }}</h1>
+            <p style="color: #666;">Manage your menu items</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('add-item-modal')">+ Add Menu Item</button>
+    </div>
+    
+    <div>
+        {% for item in menu_items %}
+        <div class="menu-item">
+            <img src="{{ item.image }}" alt="{{ item.name }}">
+            <div class="menu-item-info">
+                <div class="menu-item-title">{{ item.name }}</div>
+                <div class="menu-item-desc">{{ item.description }}</div>
+                <div class="menu-item-price">${{ "%.2f"|format(item.price) }}</div>
+            </div>
+            <form method="POST" action="/owner/menu/delete/{{ item.id }}" onsubmit="return confirm('Delete this item?')">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No menu items yet. Add your first item!</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <a href="/owner/dashboard" class="btn btn-outline">Back to Dashboard</a>
+    </div>
+</div>
+
+<!-- Add Menu Item Modal -->
+<div id="add-item-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add Menu Item</h3>
+            <button class="close-modal" onclick="closeModal('add-item-modal')">×</button>
+        </div>
+        <form method="POST" action="/owner/menu/add">
+            <input type="hidden" name="restaurant_id" value="{{ restaurant.id }}">
+            <div class="form-group">
+                <label for="name">Item Name</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="price">Price ($)</label>
+                <input type="number" id="price" name="price" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="image">Image URL</label>
+                <input type="url" id="image" name="image" placeholder="https://example.com/image.jpg">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add Item</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
